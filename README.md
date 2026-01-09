@@ -1,97 +1,254 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# 🚀 ReleaseLab — React Native Mobile DevOps Project
 
-# Getting Started
+> **A production-grade React Native Android project demonstrating real-world Mobile DevOps, environment separation, and release engineering practices used in enterprise apps.**
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+---
 
-## Step 1: Start Metro
+## 📌 Why this project exists
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+Most React Native projects stop at:
+- “App runs on emulator”
+- “One build for everything”
+- “Manual Play Store uploads”
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+This project goes **beyond development** and focuses on:
 
-```sh
-# Using npm
-npm start
+- ✅ How real companies build, version, differentiate, and release mobile apps  
+- ✅ How environments are handled safely (DEV / PREPROD / PROD)  
+- ✅ How CI/CD & release automation foundations are designed  
 
-# OR using Yarn
-yarn start
+This is **not a UI demo** — it is a **Mobile Release Engineering project**.
+
+---
+
+## 🧠 What this project demonstrates
+
+- React Native **CLI-based** setup (not Expo)
+- Android **build flavors** for environment separation
+- Build-time environment injection using **BuildConfig**
+- Proper **versionName / versionCode** handling
+- Physical device testing (no emulator dependency)
+- Foundation for **Fastlane + CI/CD + Play Store automation**
+
+---
+
+## 🏗️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Mobile Framework | React Native (CLI) |
+| Language | TypeScript |
+| Android Build | Gradle |
+| Environment Handling | Android Product Flavors |
+| Version Exposure | react-native-device-info |
+| Runtime | Hermes |
+| Device | Physical Android device |
+| DevOps Focus | CI-ready architecture |
+
+---
+
+## 🧩 Project Architecture
+
+```
+ReleaseLab
+├── App.tsx                  # Displays version & environment
+├── package.json             # Single source of app version
+├── android/
+│   ├── app/
+│   │   ├── build.gradle     # Flavors, BuildConfig, versioning
+│   │   └── src/
+│   ├── build.gradle
+│   └── local.properties     # Android SDK path (CI-friendly)
+└── README.md
 ```
 
-## Step 2: Build and run your app
+---
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## 🌍 Environment Strategy (Core Concept)
 
-### Android
+### Environments are **build-time**, not runtime
 
-```sh
-# Using npm
-npm run android
+This project uses **Android Product Flavors** as the **single source of truth**.
 
-# OR using Yarn
-yarn android
+| Flavor | Environment | Purpose |
+|---|---|---|
+| dev | DEV | Developer testing |
+| staging | PREPROD | QA / UAT |
+| prod | PROD | Production users |
+
+Each flavor produces a **different APK/AAB**.
+
+---
+
+## 🔐 Why flavors (and not JS env toggles)?
+
+❌ JS-only environment flags  
+❌ Manual environment switching  
+❌ One APK hitting multiple backends  
+
+✅ Build-time safety  
+✅ CI/CD compatibility  
+✅ Play Store track mapping  
+✅ Zero chance of DEV config reaching PROD  
+
+> **If an environment change requires rebuilding the app, it MUST be a flavor.**
+
+---
+
+## ⚙️ Android Flavor Configuration
+
+Defined in `android/app/build.gradle`:
+
+```gradle
+flavorDimensions "env"
+
+productFlavors {
+    dev {
+        dimension "env"
+        applicationIdSuffix ".dev"
+        versionNameSuffix "-dev"
+        buildConfigField "String", "ENVIRONMENT", ""DEV""
+    }
+
+    staging {
+        dimension "env"
+        applicationIdSuffix ".staging"
+        versionNameSuffix "-staging"
+        buildConfigField "String", "ENVIRONMENT", ""PREPROD""
+    }
+
+    prod {
+        dimension "env"
+        buildConfigField "String", "ENVIRONMENT", ""PROD""
+    }
+}
 ```
 
-### iOS
+---
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+## 🧠 How the app knows its environment
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+1. Gradle generates `BuildConfig` per flavor  
+2. `ENVIRONMENT` is injected at **build time**  
+3. React Native reads it at runtime  
+4. UI displays the active environment  
 
-```sh
-bundle install
+No guessing. No toggles. No runtime hacks.
+
+---
+
+## 🔢 Versioning Strategy
+
+### Single source of truth
+- Version is defined in `package.json`
+
+### Gradle reads version dynamically
+```gradle
+def appVersion = getAppVersion()
+versionName appVersion
 ```
 
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
+### React Native reads version at runtime
+Using:
+```ts
+react-native-device-info
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+---
 
-```sh
-# Using npm
-npm run ios
+## ▶️ Running the app locally
 
-# OR using Yarn
-yarn ios
+### Prerequisites
+- Node.js (LTS)
+- Java 17 (OpenJDK)
+- Android SDK
+- Physical Android device
+- Wireless ADB or USB debugging enabled
+
+---
+
+### Run DEV flavor
+```bash
+npx react-native run-android --mode=devDebug
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+### Run PREPROD flavor
+```bash
+npx react-native run-android --mode=stagingDebug
+```
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+### Run PROD (debug)
+```bash
+npx react-native run-android --mode=prodDebug
+```
 
-## Step 3: Modify your app
+> ⚠️ New React Native CLI uses `--mode`, not `--variant`.
 
-Now that you have successfully run the app, let's make changes!
+---
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+## 📱 What you’ll see in the app
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+```
+ReleaseLab
+Environment: DEV
+Version: 1.0.0 (100)
+```
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+This confirms:
+- Correct flavor
+- Correct environment
+- Correct version metadata
 
-## Congratulations! :tada:
+---
 
-You've successfully run and modified your React Native App. :partying_face:
+## 🧪 Development vs Production behavior
 
-### Now what?
+| Aspect | Development | Production |
+|---|---|---|
+| JS source | Metro (Laptop) | Bundled in APK |
+| Debugging | Enabled | Disabled |
+| Env switching | Build-time | Locked |
+| External links | Laptop browser | Phone browser |
+| CI relevance | Optional | Mandatory |
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+---
 
-# Troubleshooting
+## 🚦 CI/CD Readiness
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+This project is **intentionally structured** to plug directly into CI/CD.
 
-# Learn More
+### Example future mapping
 
-To learn more about React Native, take a look at the following resources:
+| Branch | Flavor | Play Store Track |
+|---|---|---|
+| develop | dev | Internal testing |
+| staging | staging | Closed testing |
+| main | prod | Production |
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+---
+
+## 🔜 Planned Enhancements
+
+- API base URLs per flavor  
+- Separate signing configs  
+- Release AAB generation  
+- Fastlane lanes (`dev`, `staging`, `prod`)  
+- GitHub Actions CI pipeline  
+- Play Store automated uploads  
+
+---
+
+## 🧠 Key Takeaways
+
+- **Developers write code**
+- **Build systems decide environments**
+- **CI/CD owns releases**
+- **Flavors are mandatory for real apps**
+
+This project reflects **how production React Native apps are actually built and released**.
+
+---
+
+## 🏁 Final Interview-Ready Summary
+
+> “This project uses Android flavors to define DEV, PREPROD, and PROD environments, exposes them via BuildConfig, consumes them in React Native, and is structured for Fastlane and CI/CD-driven Play Store releases.”

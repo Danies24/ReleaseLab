@@ -1,18 +1,23 @@
 {
-  "name": "ReleaseLab",
-  "version": "0.0.1",
+  "name": "releaselab",
+  "version": "1.0",
   "private": true,
   "scripts": {
     "android": "react-native run-android",
     "ios": "react-native run-ios",
     "lint": "eslint .",
     "start": "react-native start",
-    "test": "jest"
+    "test": "jest",
+    "dev-debug": "react-native run-android --mode=devDebug",
+    "dev-release": "react-native run-android --mode=devRelease",
+    "prod-debug": "react-native run-android --mode=prodDebug",
+    "prod-release": "react-native run-android --mode=prodRelease"
   },
   "dependencies": {
+    "@react-native/new-app-screen": "0.83.0",
     "react": "19.2.0",
     "react-native": "0.83.0",
-    "@react-native/new-app-screen": "0.83.0",
+    "react-native-device-info": "^15.0.1",
     "react-native-safe-area-context": "^5.5.2"
   },
   "devDependencies": {
